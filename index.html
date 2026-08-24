@@ -1011,6 +1011,18 @@
     // Umbral para que el badge se ponga en amarillo (poco stock)
     const UMBRAL_POCO_STOCK = 10;
 
+    // Imagen genérica para productos sin foto
+    const IMG_GENERICA = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'>" +
+      "<rect width='400' height='400' fill='#eef2f0'/>" +
+      "<circle cx='200' cy='172' r='120' fill='#dce5e1'/>" +
+      "<path d='M150 118 h100 l-16 62 h-68 z' fill='#9fb3ab'/>" +
+      "<rect x='196' y='180' width='8' height='82' rx='2' fill='#7c9088'/>" +
+      "<ellipse cx='200' cy='264' rx='44' ry='12' fill='#7c9088'/>" +
+      "<text x='200' y='338' text-anchor='middle' font-family='Arial,sans-serif' font-size='20' fill='#7c9088'>Sin foto</text>" +
+      "</svg>");
+    window.IMG_GEN = IMG_GENERICA;
+
     // Cuántos productos por página
     const PAGE_SIZE = 36;
 
@@ -1246,11 +1258,10 @@
           console.warn('[precios] No se encontró ningún SKU. Encabezados leídos:', Object.keys(filasPrecios[0]));
         }
 
-        // Cruce: solo productos que TIENEN stock Y existen en el catálogo
+        // Cruce: TODOS los productos con stock; la info de catálogo es opcional
         productos = [];
         for (const sku in stockPorSku) {
-          const info = catalogo[sku];
-          if (!info) continue; // SKU sin info de catálogo → omitir
+          const info = catalogo[sku] || {}; // si no está en catálogo, igual se muestra
           const precioInfo = preciosMap[sku] || {};
           productos.push({
             sku,
@@ -1605,8 +1616,8 @@
         }
 
         const fotoHtml = p.foto
-          ? `<img src="${escapeHtml(mejorarImagen(p.foto))}" alt="${escapeHtml(p.nombre)}" loading="lazy" decoding="async" onerror="this.outerHTML='<span class=&quot;placeholder&quot;>🪴</span>'">`
-          : `<span class="placeholder">🪴</span>`;
+          ? `<img src="${escapeHtml(mejorarImagen(p.foto))}" alt="${escapeHtml(p.nombre)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.IMG_GEN">`
+          : `<img src="${IMG_GENERICA}" alt="Sin foto" loading="lazy" decoding="async">`;
 
         // Precio y estado
         const esInactivo = p.estado === 'inactivo';
