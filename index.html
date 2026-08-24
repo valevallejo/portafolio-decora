@@ -1005,7 +1005,7 @@
     // CONFIGURACIÓN — solo cambiar las URLs si las hojas cambian
     // =========================================================
     const URL_CATALOGO   = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQmWJ44LQGwvFPIr5JJQ0JSKkLbK8z8u3KBcgMK3LApd1Qso1aEHqhxtMbNHadOW0Exu5NUrHCrgHHR/pub?gid=0&single=true&output=csv";
-    const URL_INVENTARIO = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQmWJ44LQGwvFPIr5JJQ0JSKkLbK8z8u3KBcgMK3LApd1Qso1aEHqhxtMbNHadOW0Exu5NUrHCrgHHR/pub?gid=1787664807&single=true&output=csv";
+    const URL_INVENTARIO = "https://docs.google.com/spreadsheets/d/1Zvf017OwhwKMb7_0NEKvhU0PnegumNCLUilMh63pM7U/export?format=csv&gid=1944588247";
     const URL_PRECIOS    = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQmWJ44LQGwvFPIr5JJQ0JSKkLbK8z8u3KBcgMK3LApd1Qso1aEHqhxtMbNHadOW0Exu5NUrHCrgHHR/pub?gid=1086284473&single=true&output=csv";
 
     // Umbral para que el badge se ponga en amarillo (poco stock)
@@ -1209,13 +1209,16 @@
 
         // Inventario: agrupar cantidades por SKU y tienda
         const stockPorSku = {};
+        const nombrePorSku = {};
         const setTiendas  = new Set();
         for (const row of filasInventario) {
           const sku      = normalizarSKU(getCol(row, 'Material', 'SKU', 'Codigo'));
           const tienda   = (getCol(row, 'Nombre 1', 'Tienda', 'Nombre1') || '').trim();
           const cantidad = parseNumero(getCol(row, 'Libre utilización', 'Libre utilizacion', 'Cantidad', 'Stock', 'Disponible'));
 
-          if (!sku || !tienda || cantidad <= 0) continue;
+          if (!sku) continue;
+          if (!nombrePorSku[sku]) { const nb = getCol(row, 'Texto breve', 'Texto Breve', 'Descripcion', 'Descripción', 'Denominacion', 'Denominación', 'Nombre'); if (nb) nombrePorSku[sku] = nb; }
+          if (!tienda || cantidad <= 0) continue;
 
           setTiendas.add(tienda);
           if (!stockPorSku[sku]) stockPorSku[sku] = { porTienda: {}, total: 0 };
@@ -1265,7 +1268,7 @@
           const precioInfo = preciosMap[sku] || {};
           productos.push({
             sku,
-            nombre:        info.nombre || sku,
+            nombre:        info.nombre || nombrePorSku[sku] || sku,
             linea:         info.linea || '',
             sublinea:      info.sublinea || '',
             foto:          info.foto || '',
@@ -1512,14 +1515,15 @@
         const stockA = stockEnSel(a);
         const stockB = stockEnSel(b);
         const cmpNum = { numeric: true, sensitivity: 'base' };
+        const alfa = s => /^[^0-9]/.test(String(s || '').trim()) ? 1 : 0; // SKU que empiezan por letra van al final
         switch (orden) {
-          case 'sku-asc':     return a.sku.localeCompare(b.sku, undefined, cmpNum);
+          case 'sku-asc':     return (alfa(a.sku) - alfa(b.sku)) || a.sku.localeCompare(b.sku, undefined, cmpNum);
           case 'nombre-asc':  return a.nombre.localeCompare(b.nombre);
           case 'nombre-desc': return b.nombre.localeCompare(a.nombre);
           case 'stock-desc':  return stockB - stockA;
           case 'stock-asc':   return stockA - stockB;
           case 'sku-desc':
-          default:            return b.sku.localeCompare(a.sku, undefined, cmpNum);
+          default:            return (alfa(a.sku) - alfa(b.sku)) || b.sku.localeCompare(a.sku, undefined, cmpNum);
         }
       });
 
