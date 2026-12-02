@@ -2,8 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Portafolio Decora — Catálogo y disponibilidad</title>
+  <meta name="theme-color" content="#C8102E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Decora">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -871,6 +878,22 @@
     @media (max-width: 420px) {
       .grid { grid-template-columns: 1fr; }
     }
+
+    /* ---- Ajustes PWA / móvil (van al final para prevalecer) ---- */
+    @media (max-width: 480px){
+      .grid{ grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .card-body{ padding: 10px; }
+      .card-name{ font-size: 12.5px; }
+      .filters-content{ padding: 12px; gap: 8px; }
+      .stat-value{ font-size: 20px; }
+      select, input, .store-select, .combobox-trigger, button{ min-height: 42px; }
+    }
+    @media (max-width: 330px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+    /* respetar el notch / barra de estado en móvil instalado */
+    .brand-header{ padding-top: max(28px, env(safe-area-inset-top)); }
+    body{ padding-bottom: env(safe-area-inset-bottom); }
   </style>
 </head>
 <body>
@@ -1821,6 +1844,13 @@
 
     // Hacer toggleDetalle accesible desde el atributo onclick inline
     window.toggleDetalle = toggleDetalle;
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>
